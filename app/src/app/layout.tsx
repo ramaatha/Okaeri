@@ -9,7 +9,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Okaeri Store",
-  description: "Your everyday variety store",
+  description: "Your everyday Japanese-style variety store",
 };
 
 export default function RootLayout({
