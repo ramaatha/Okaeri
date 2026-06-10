@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const message = await User.register(body);
 
     return Response.json({ message }, { status: 201 });
-  } catch (err) {
-    return errorHandler(err);
+  } catch (error) {
+    return errorHandler(error);
   }
 }
