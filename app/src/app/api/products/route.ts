@@ -6,7 +6,7 @@ export async function GET() {
     const { products } = await Product.getProducts();
 
     return Response.json(products, { status: 200 });
-  } catch (err) {
-    return errorHandler(err);
+  } catch (error) {
+    return errorHandler(error);
   }
 }
