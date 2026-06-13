@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import ErrorToast from "@/components/ErrorToast";
+import ValidatedForm from "@/components/FormValidation";
 
 interface IProps {
   searchParams: Promise<{ error?: string }>;
@@ -27,7 +29,7 @@ export default async function RegisterPage(props: IProps) {
     const data = await response.json();
 
     if (!response.ok) {
-      redirect(`/register?error=${data.message}`);
+      redirect(`/register?error=${encodeURIComponent(data.message)}`);
     }
 
     redirect("/login");
@@ -40,45 +42,45 @@ export default async function RegisterPage(props: IProps) {
           Create Account
         </h1>
 
-        {error && (
-          <p className="text-red-500 text-sm text-center mb-4">{error}</p>
-        )}
+        <ErrorToast error={error} />
 
-        <form action={handleRegister} className="flex flex-col gap-4">
-          <input
-            name="name"
-            type="text"
-            placeholder="Full Name (optional)"
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
-          />
-          <input
-            name="username"
-            type="text"
-            placeholder="Username"
-            required
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
-          />
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            required
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
-          />
-          <input
-            name="password"
-            type="password"
-            placeholder="Password"
-            required
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
-          />
-          <button
-            type="submit"
-            className="bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors"
-          >
-            Register
-          </button>
-        </form>
+        <ValidatedForm action={handleRegister}>
+          <div className="flex flex-col gap-4">
+            <input
+              name="name"
+              type="text"
+              placeholder="Full Name (optional)"
+              className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              name="username"
+              type="text"
+              placeholder="Username"
+              required
+              className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              required
+              className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+              className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+            />
+            <button
+              type="submit"
+              className="bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors"
+            >
+              Register
+            </button>
+          </div>
+        </ValidatedForm>
 
         <p className="text-sm text-center text-gray-500 mt-4">
           Already have an account?{" "}
