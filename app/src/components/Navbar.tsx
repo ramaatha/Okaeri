@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { Heart } from "lucide-react";
 import LogoutBtn from "./LogoutBtn";
 
 export default async function Navbar() {
@@ -7,7 +8,7 @@ export default async function Navbar() {
   const signedIn = cookieStore.get("Authorization")?.value ? true : false;
 
   return (
-    <nav className="bg-white border-gray-200 sticky top-0 z-50">
+    <nav className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link
           href="/"
@@ -31,8 +32,9 @@ export default async function Navbar() {
           </Link>
           <Link
             href="/wishlist"
-            className="text-sm font-medium text-gray-700 hover:text-red-600 transition-colors"
+            className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors"
           >
+            <Heart size={14} />
             Wishlist
           </Link>
           {signedIn ? (
