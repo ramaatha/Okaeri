@@ -22,12 +22,12 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const message = await Wishlist.addWishlist(
+    const result = await Wishlist.addWishlist(
       new ObjectId(userId),
       new ObjectId(body.productId),
     );
 
-    return Response.json({ message }, { status: 201 });
+    return Response.json(result, { status: 201 });
   } catch (error) {
     return errorHandler(error);
   }
