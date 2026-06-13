@@ -2,7 +2,7 @@ import errorHandler from "@/server/helpers/errorHandler";
 import { jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   try {
     const token = request.cookies.get("Authorization")?.value;
     if (!token) throw { message: "Please login first!", status: 401 };
