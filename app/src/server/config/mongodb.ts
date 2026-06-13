@@ -1,18 +1,16 @@
 import { MongoClient, Db } from "mongodb";
 
-let dbUri: string = process.env.MONGODB_URI || "mongodb://localhost:27017";
-let dbName: string = process.env.MONGODB_DB_NAME || "p3-gc02-rama";
+const dbUri: string = process.env.MONGODB_URI!;
+const dbName: string = process.env.MONGODB_DB_NAME!;
 
-let db: Db;
+const globalWithMongo = global as typeof globalThis & {
+  _mongoClient?: MongoClient;
+};
 
-const client: MongoClient = new MongoClient(dbUri);
-
-function connect(): Db {
-  db = client.db(dbName);
-  return db;
-}
-
-export function getDb(): Db {
-  if (!db) return connect();
-  return db;
+export async function getDb(): Promise<Db> {
+  if (!globalWithMongo._mongoClient) {
+    globalWithMongo._mongoClient = new MongoClient(dbUri);
+    await globalWithMongo._mongoClient.connect();
+  }
+  return globalWithMongo._mongoClient.db(dbName);
 }
