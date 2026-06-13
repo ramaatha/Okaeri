@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const token = await User.login(body.email, body.password);
 
     const cookieStore = await cookies();
-    cookieStore.set("Authorization", `Bearer ${token}`);
+    cookieStore.set("Authorization", token);
 
     return Response.json({ message: "Login success" }, { status: 200 });
   } catch (error) {
