@@ -13,27 +13,31 @@ interface IUser {
 }
 
 const registerSchema = z.object({
-  name: z.string().max(25).optional(),
-  username: z.string().min(3, "Username is required").max(25),
+  name: z.string().optional(),
+  username: z
+    .string({ error: "Username is required" })
+    .min(3, "Username must be at least 3 characters"),
   email: z.email("Invalid email format"),
-  password: z.string().min(5, "Password must be at least 5 characters").max(12),
+  password: z
+    .string({ error: "Password is required" })
+    .min(5, "Password must be at least 5 characters"),
 });
 
 const loginSchema = z.object({
   email: z.email("Invalid email format"),
-  password: z.string().min(1, "Password is required").max(12),
+  password: z.string().min(1, "Password is required"),
 });
 
 export default class User {
-  static getCollection() {
-    const db = getDb();
+  static async getCollection() {
+    const db = await getDb();
     return db.collection<IUser>("users");
   }
 
   static async register(payload: IUser) {
     registerSchema.parse(payload);
 
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
 
     const existingUser = await collection.findOne({
       $or: [{ username: payload.username }, { email: payload.email }],
@@ -50,7 +54,7 @@ export default class User {
   static async login(email: string, password: string) {
     loginSchema.parse({ email, password });
 
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
 
     const user = await collection.findOne({ email });
     if (!user) throw { message: "Invalid email/password", status: 401 };
@@ -64,7 +68,7 @@ export default class User {
   }
 
   static async getUserById(id: ObjectId) {
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
 
     return collection.findOne({ _id: id });
   }
