@@ -10,13 +10,13 @@ interface IWishlist {
 }
 
 export default class Wishlist {
-  static getCollection() {
-    const db = getDb();
-    return db.collection<IWishlist>("wishlists");
+  static async getCollection() {
+    const db = await getDb();
+    return db.collection<IWishlist>("Wishlists");
   }
 
   static async getWishlistByUser(userId: ObjectId) {
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
     const wishlists = await collection
       .aggregate([
         { $match: { userId } },
@@ -36,30 +36,42 @@ export default class Wishlist {
   }
 
   static async addWishlist(userId: ObjectId, productId: ObjectId) {
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
 
     const existing = await collection.findOne({ userId, productId });
-    if (!existing) throw new Error("Product already in wishlist");
+    if (existing)
+      throw {
+        message: "This product is already in your wishlist",
+        status: 400,
+      };
 
-    await collection.insertOne({
+    const result = await collection.insertOne({
       userId,
       productId,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
 
-    return "Added to wishlist";
+    return {
+      message: "Added to your wishlist",
+      wishlistId: result.insertedId.toString(),
+    };
+  }
+
+  static async findByUserAndProduct(userId: ObjectId, productId: ObjectId) {
+    const collection = await this.getCollection();
+    return collection.findOne({ userId, productId });
   }
 
   static async removeWishlist(id: ObjectId, userId: ObjectId) {
-    const collection = this.getCollection();
+    const collection = await this.getCollection();
 
     const wishlist = await collection.findOne({ _id: id });
-    if (!wishlist) throw new Error("Wishlist not found");
+    if (!wishlist) throw { message: "Wishlist not found", status: 404 };
     if (wishlist.userId.toString() !== userId.toString())
-      throw new Error("Unauthorized");
+      throw { message: "Unauthorized", status: 403 };
 
     await collection.deleteOne({ _id: id });
-    return "Success deleted from wishlist";
+    return "Success delete item from your wishlist";
   }
 }
