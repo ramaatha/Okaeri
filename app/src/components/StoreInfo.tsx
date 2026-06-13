@@ -1,22 +1,24 @@
+import { Gift, Sparkles, Truck, ShieldCheck } from "lucide-react";
+
 export default function StoreInfo() {
   const features = [
     {
-      icon: "🎁",
+      icon: <Gift size={32} className="text-red-600" />,
       title: "Unique Products",
       desc: "Carefully curated everyday items",
     },
     {
-      icon: "✨",
+      icon: <Sparkles size={32} className="text-red-600" />,
       title: "Minimalist Design",
       desc: "Simple, clean, and functional",
     },
     {
-      icon: "🚚",
+      icon: <Truck size={32} className="text-red-600" />,
       title: "Fast Delivery",
       desc: "Get your order within 2-3 days",
     },
     {
-      icon: "💯",
+      icon: <ShieldCheck size={32} className="text-red-600" />,
       title: "Quality Assured",
       desc: "Every product checked for quality",
     },
@@ -35,7 +37,7 @@ export default function StoreInfo() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {features.map((f) => (
             <div key={f.title} className="flex flex-col items-center gap-3">
-              <span className="text-4xl">{f.icon}</span>
+              {f.icon}
               <h3 className="font-semibold text-gray-800">{f.title}</h3>
               <p className="text-sm text-gray-500">{f.desc}</p>
             </div>
