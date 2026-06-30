@@ -1,12 +1,8 @@
 import Link from "next/link";
-import { IProduct } from "@/server/models/Product";
+import Product, { IProduct } from "@/server/models/Product";
 
 export default async function FeaturedProducts() {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/products?limit=8`,
-    { cache: "no-store" },
-  );
-  const products: IProduct[] = await response.json();
+  const products: IProduct[] = await Product.getFeaturedProducts(8);
 
   return (
     <div className="py-16 px-8">
