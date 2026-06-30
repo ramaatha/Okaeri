@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import User from "@/server/models/User";
 import ErrorToast from "@/components/ErrorToast";
 import ValidatedForm from "@/components/FormValidation";
 
@@ -12,31 +13,25 @@ export default async function RegisterPage(props: IProps) {
   async function handleRegister(formData: FormData) {
     "use server";
 
-    const name = formData.get("name");
-    const username = formData.get("username");
-    const email = formData.get("email");
-    const password = formData.get("password");
+    const name = formData.get("name") as string | null;
+    const username = formData.get("username") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/auth/register`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, username, email, password }),
-      },
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      redirect(`/register?error=${encodeURIComponent(data.message)}`);
+    try {
+      await User.register({ name: name || undefined, username, email, password });
+    } catch (err: any) {
+      const message = err.issues
+        ? err.issues.map((i: any) => i.message).join(", ")
+        : err.message || "Something went wrong";
+      redirect(`/register?error=${encodeURIComponent(message)}`);
     }
 
     redirect("/login");
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="flex-1 flex items-center justify-center bg-gray-50">
       <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
         <h1 className="text-2xl font-bold text-center text-red-600 mb-6">
           Create Account

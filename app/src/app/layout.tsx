@@ -15,7 +15,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.className} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.className} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-gray-900">
         <Navbar />
         {children}
