@@ -1,9 +1,10 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { ChevronRight, Tag } from "lucide-react";
 import WishlistBtn from "@/components/WishlistBtn";
-import { IProduct } from "@/server/models/Product";
+import Product from "@/server/models/Product";
 import Wishlist from "@/server/models/Wishlist";
 import { verifyToken } from "@/server/helpers/jwt";
 import { ObjectId } from "mongodb";
@@ -15,10 +16,8 @@ interface IProps {
 export async function generateMetadata({ params }: IProps): Promise<Metadata> {
   try {
     const { slug } = await params;
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${slug}`,
-    );
-    const product: IProduct = await response.json();
+    const product = await Product.getProductBySlug(slug);
+    if (!product) throw new Error("Not found");
 
     return {
       title: `${product.name} — Okaeri Store`,
@@ -39,10 +38,8 @@ export default async function ProductDetailPage({ params }: IProps) {
   const authToken = cookieStore.get("Authorization")?.value;
   const loggedIn = !!authToken;
 
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${slug}`,
-  );
-  const product: IProduct = await response.json();
+  const product = await Product.getProductBySlug(slug);
+  if (!product) notFound();
 
   let existingWishlistId: string | undefined;
   if (loggedIn && product._id) {
